@@ -145,7 +145,7 @@ export const Header = ({ onOpenMobileSidebar }: HeaderProps) => {
           )}
         </div>
       </div>
-      <div className="flex items-center gap-2 sm:gap-3 md:gap-4 pl-2"></div>
+      <div className="flex items-center gap-2 sm:gap-3 md:gap-4 pl-2">
         <a
             href="https://github.com/Marcelo7211/DashboardsEducacionais-Analytics"
             target="_blank"
@@ -155,8 +155,7 @@ export const Header = ({ onOpenMobileSidebar }: HeaderProps) => {
           >
             <Github size={20} />
           </a>
-      </div>
-      <div className="flex items-center gap-2 sm:gap-3 md:gap-4 pl-2">
+        <div className="h-px w-px hidden" />
         <button 
           onClick={toggleTheme}
           className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-white/5 text-gray-500 dark:text-gray-400 transition-colors"
