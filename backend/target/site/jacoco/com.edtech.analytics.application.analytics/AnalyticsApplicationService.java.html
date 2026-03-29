@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>AnalyticsApplicationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">edtech-analytics-backend</a> &gt; <a href="index.source.html" class="el_package">com.edtech.analytics.application.analytics</a> &gt; <span class="el_source">AnalyticsApplicationService.java</span></div><h1>AnalyticsApplicationService.java</h1><pre class="source lang-java linenums">package com.edtech.analytics.application.analytics;
+
+import com.edtech.analytics.domain.analytics.AnalyticsEvent;
+import com.edtech.analytics.domain.analytics.AnalyticsEventRepository;
+import com.edtech.analytics.domain.course.CourseRepository;
+import com.edtech.analytics.domain.student.Student;
+import com.edtech.analytics.domain.student.StudentRepository;
+import com.edtech.analytics.domain.student.StudentStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class AnalyticsApplicationService {
+
+    private final StudentRepository studentRepository;
+    private final CourseRepository courseRepository;
+    private final AnalyticsEventRepository analyticsEventRepository;
+
+    public AnalyticsApplicationService(StudentRepository studentRepository,
+                                       CourseRepository courseRepository,
+<span class="fc" id="L24">                                       AnalyticsEventRepository analyticsEventRepository) {</span>
+<span class="fc" id="L25">        this.studentRepository = studentRepository;</span>
+<span class="fc" id="L26">        this.courseRepository = courseRepository;</span>
+<span class="fc" id="L27">        this.analyticsEventRepository = analyticsEventRepository;</span>
+<span class="fc" id="L28">    }</span>
+
+    public List&lt;DashboardMetricDto&gt; dashboardMetrics() {
+<span class="fc" id="L31">        List&lt;Student&gt; students = studentRepository.findAll(null, null, null, Pageable.unpaged()).getContent();</span>
+<span class="fc" id="L32">        int totalStudents = students.size();</span>
+<span class="fc bfc" id="L33" title="All 2 branches covered.">        long activeStudents = students.stream().filter(s -&gt; s.getStatus() == StudentStatus.ATIVO).count();</span>
+<span class="fc bfc" id="L34" title="All 2 branches covered.">        long graduatedStudents = students.stream().filter(s -&gt; s.getStatus() == StudentStatus.FORMADO).count();</span>
+<span class="fc bfc" id="L35" title="All 2 branches covered.">        long evadedStudents = students.stream().filter(s -&gt; s.getStatus() == StudentStatus.EVADIDO).count();</span>
+
+<span class="pc bpc" id="L37" title="1 of 2 branches missed.">        double avgEngagement = totalStudents == 0 ? 0 : students.stream().mapToInt(Student::getEngagementScore).average().orElse(0);</span>
+<span class="pc bpc" id="L38" title="1 of 2 branches missed.">        double retentionRate = totalStudents == 0 ? 0 : ((double) (totalStudents - evadedStudents) / totalStudents) * 100;</span>
+<span class="pc bpc" id="L39" title="1 of 2 branches missed.">        double completionRate = totalStudents == 0 ? 0 : ((double) graduatedStudents / totalStudents) * 100;</span>
+
+<span class="fc" id="L41">        return List.of(</span>
+<span class="fc" id="L42">                new DashboardMetricDto(&quot;taxaRetencao&quot;, String.format(&quot;%.0f%%&quot;, retentionRate)),</span>
+<span class="fc" id="L43">                new DashboardMetricDto(&quot;engajamentoMedio&quot;, String.format(&quot;%.0f/100&quot;, avgEngagement)),</span>
+<span class="fc" id="L44">                new DashboardMetricDto(&quot;taxaConclusao&quot;, String.format(&quot;%.0f%%&quot;, completionRate)),</span>
+<span class="fc" id="L45">                new DashboardMetricDto(&quot;alunosAtivos&quot;, String.valueOf(activeStudents)),</span>
+<span class="fc" id="L46">                new DashboardMetricDto(&quot;totalCursos&quot;, String.valueOf(courseRepository.findAll().size()))</span>
+        );
+    }
+
+    public Page&lt;AnalyticsEventResponseDto&gt; findEvents(Pageable pageable) {
+<span class="fc" id="L51">        return analyticsEventRepository.findAll(pageable).map(this::toDto);</span>
+    }
+
+    private AnalyticsEventResponseDto toDto(AnalyticsEvent event) {
+<span class="fc" id="L55">        return new AnalyticsEventResponseDto(</span>
+<span class="fc" id="L56">                event.getId(),</span>
+<span class="fc" id="L57">                event.getStudent().getId(),</span>
+<span class="fc" id="L58">                event.getStudent().getName(),</span>
+<span class="fc" id="L59">                event.getEventType(),</span>
+<span class="fc" id="L60">                event.getDescription(),</span>
+<span class="fc" id="L61">                event.getEventDate()</span>
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

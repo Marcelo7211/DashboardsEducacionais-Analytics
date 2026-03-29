@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StudentApplicationService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">edtech-analytics-backend</a> &gt; <a href="index.source.html" class="el_package">com.edtech.analytics.application.student</a> &gt; <span class="el_source">StudentApplicationService.java</span></div><h1>StudentApplicationService.java</h1><pre class="source lang-java linenums">package com.edtech.analytics.application.student;
+
+import com.edtech.analytics.application.common.ConflictException;
+import com.edtech.analytics.application.common.ResourceNotFoundException;
+import com.edtech.analytics.domain.course.Course;
+import com.edtech.analytics.domain.course.CourseRepository;
+import com.edtech.analytics.domain.student.Student;
+import com.edtech.analytics.domain.student.StudentRepository;
+import com.edtech.analytics.domain.student.StudentStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+
+@Service
+@Transactional
+public class StudentApplicationService {
+
+    private final StudentRepository studentRepository;
+    private final CourseRepository courseRepository;
+
+<span class="fc" id="L24">    public StudentApplicationService(StudentRepository studentRepository, CourseRepository courseRepository) {</span>
+<span class="fc" id="L25">        this.studentRepository = studentRepository;</span>
+<span class="fc" id="L26">        this.courseRepository = courseRepository;</span>
+<span class="fc" id="L27">    }</span>
+
+    @Transactional(readOnly = true)
+    public Page&lt;StudentResponseDto&gt; findAll(String search, StudentStatus status, Long courseId, Pageable pageable) {
+<span class="fc" id="L31">        return studentRepository.findAll(search, status, courseId, pageable).map(this::toDto);</span>
+    }
+
+    @Transactional(readOnly = true)
+    public StudentResponseDto findById(Long id) {
+<span class="pc" id="L36">        Student student = studentRepository.findById(id).orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Aluno não encontrado&quot;));</span>
+<span class="nc" id="L37">        return toDto(student);</span>
+    }
+
+    public StudentResponseDto create(StudentRequestDto request) {
+<span class="fc" id="L41">        studentRepository.findByEmail(request.email()).ifPresent(s -&gt; {</span>
+<span class="fc" id="L42">            throw new ConflictException(&quot;Já existe aluno com este e-mail&quot;);</span>
+        });
+
+<span class="fc" id="L45">        Course course = courseRepository.findById(request.courseId())</span>
+<span class="pc" id="L46">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Curso não encontrado&quot;));</span>
+
+<span class="fc" id="L48">        Student student = new Student();</span>
+<span class="fc" id="L49">        student.setName(request.name());</span>
+<span class="fc" id="L50">        student.setEmail(request.email());</span>
+<span class="fc" id="L51">        student.setCourse(course);</span>
+<span class="fc" id="L52">        student.setStatus(request.status());</span>
+<span class="fc" id="L53">        student.setProgress(request.progress());</span>
+<span class="fc" id="L54">        student.setGrade(request.grade());</span>
+<span class="fc" id="L55">        student.setAttendance(request.attendance());</span>
+<span class="fc" id="L56">        student.setEngagementScore(request.engagementScore());</span>
+<span class="fc" id="L57">        student.setAvatar(request.avatar());</span>
+<span class="fc" id="L58">        student.setLastLogin(LocalDateTime.now());</span>
+
+<span class="fc" id="L60">        return toDto(studentRepository.save(student));</span>
+    }
+
+    public StudentResponseDto update(Long id, StudentRequestDto request) {
+<span class="nc" id="L64">        Student student = studentRepository.findById(id).orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Aluno não encontrado&quot;));</span>
+<span class="nc bnc" id="L65" title="All 2 branches missed.">        if (!student.getEmail().equalsIgnoreCase(request.email())) {</span>
+<span class="nc" id="L66">            studentRepository.findByEmail(request.email()).ifPresent(s -&gt; {</span>
+<span class="nc" id="L67">                throw new ConflictException(&quot;Já existe aluno com este e-mail&quot;);</span>
+            });
+        }
+<span class="nc" id="L70">        Course course = courseRepository.findById(request.courseId())</span>
+<span class="nc" id="L71">                .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Curso não encontrado&quot;));</span>
+
+<span class="nc" id="L73">        student.setName(request.name());</span>
+<span class="nc" id="L74">        student.setEmail(request.email());</span>
+<span class="nc" id="L75">        student.setCourse(course);</span>
+<span class="nc" id="L76">        student.setStatus(request.status());</span>
+<span class="nc" id="L77">        student.setProgress(request.progress());</span>
+<span class="nc" id="L78">        student.setGrade(request.grade());</span>
+<span class="nc" id="L79">        student.setAttendance(request.attendance());</span>
+<span class="nc" id="L80">        student.setEngagementScore(request.engagementScore());</span>
+<span class="nc" id="L81">        student.setAvatar(request.avatar());</span>
+
+<span class="nc" id="L83">        return toDto(studentRepository.save(student));</span>
+    }
+
+    public void delete(Long id) {
+<span class="pc" id="L87">        Student student = studentRepository.findById(id).orElseThrow(() -&gt; new ResourceNotFoundException(&quot;Aluno não encontrado&quot;));</span>
+<span class="fc" id="L88">        studentRepository.delete(student);</span>
+<span class="fc" id="L89">    }</span>
+
+    private StudentResponseDto toDto(Student student) {
+<span class="fc" id="L92">        return new StudentResponseDto(</span>
+<span class="fc" id="L93">                student.getId(),</span>
+<span class="fc" id="L94">                student.getName(),</span>
+<span class="fc" id="L95">                student.getEmail(),</span>
+<span class="fc" id="L96">                student.getCourse().getId(),</span>
+<span class="fc" id="L97">                student.getCourse().getName(),</span>
+<span class="fc" id="L98">                student.getStatus(),</span>
+<span class="fc" id="L99">                student.getProgress(),</span>
+<span class="fc" id="L100">                student.getGrade(),</span>
+<span class="fc" id="L101">                student.getAttendance(),</span>
+<span class="fc" id="L102">                student.getEngagementScore(),</span>
+<span class="fc" id="L103">                student.getLastLogin(),</span>
+<span class="fc" id="L104">                student.getAvatar()</span>
+        );
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -1,0 +1,4 @@
+com/edtech/analytics/application/course/CourseApplicationServiceTest.class
+com/edtech/analytics/application/analytics/AnalyticsApplicationServiceTest.class
+com/edtech/analytics/application/student/StudentApplicationServiceTest.class
+com/edtech/analytics/application/auth/AuthApplicationServiceTest.class

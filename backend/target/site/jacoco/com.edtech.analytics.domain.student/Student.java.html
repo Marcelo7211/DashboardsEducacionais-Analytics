@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Student.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">edtech-analytics-backend</a> &gt; <a href="index.source.html" class="el_package">com.edtech.analytics.domain.student</a> &gt; <span class="el_source">Student.java</span></div><h1>Student.java</h1><pre class="source lang-java linenums">package com.edtech.analytics.domain.student;
+
+import com.edtech.analytics.domain.course.Course;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = &quot;students&quot;)
+<span class="fc" id="L19">public class Student {</span>
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 120)
+    private String name;
+
+    @Column(nullable = false, length = 150, unique = true)
+    private String email;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = &quot;course_id&quot;, nullable = false)
+    private Course course;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private StudentStatus status;
+
+    @Column(nullable = false)
+    private Integer progress;
+
+    @Column(nullable = false)
+    private Double grade;
+
+    @Column(nullable = false)
+    private Double attendance;
+
+    @Column(name = &quot;engagement_score&quot;, nullable = false)
+    private Integer engagementScore;
+
+    @Column(name = &quot;last_login&quot;, nullable = false)
+    private LocalDateTime lastLogin;
+
+    @Column(length = 255)
+    private String avatar;
+
+    public Long getId() {
+<span class="fc" id="L58">        return id;</span>
+    }
+
+    public void setId(Long id) {
+<span class="fc" id="L62">        this.id = id;</span>
+<span class="fc" id="L63">    }</span>
+
+    public String getName() {
+<span class="fc" id="L66">        return name;</span>
+    }
+
+    public void setName(String name) {
+<span class="fc" id="L70">        this.name = name;</span>
+<span class="fc" id="L71">    }</span>
+
+    public String getEmail() {
+<span class="fc" id="L74">        return email;</span>
+    }
+
+    public void setEmail(String email) {
+<span class="fc" id="L78">        this.email = email;</span>
+<span class="fc" id="L79">    }</span>
+
+    public Course getCourse() {
+<span class="fc" id="L82">        return course;</span>
+    }
+
+    public void setCourse(Course course) {
+<span class="fc" id="L86">        this.course = course;</span>
+<span class="fc" id="L87">    }</span>
+
+    public StudentStatus getStatus() {
+<span class="fc" id="L90">        return status;</span>
+    }
+
+    public void setStatus(StudentStatus status) {
+<span class="fc" id="L94">        this.status = status;</span>
+<span class="fc" id="L95">    }</span>
+
+    public Integer getProgress() {
+<span class="fc" id="L98">        return progress;</span>
+    }
+
+    public void setProgress(Integer progress) {
+<span class="fc" id="L102">        this.progress = progress;</span>
+<span class="fc" id="L103">    }</span>
+
+    public Double getGrade() {
+<span class="fc" id="L106">        return grade;</span>
+    }
+
+    public void setGrade(Double grade) {
+<span class="fc" id="L110">        this.grade = grade;</span>
+<span class="fc" id="L111">    }</span>
+
+    public Double getAttendance() {
+<span class="fc" id="L114">        return attendance;</span>
+    }
+
+    public void setAttendance(Double attendance) {
+<span class="fc" id="L118">        this.attendance = attendance;</span>
+<span class="fc" id="L119">    }</span>
+
+    public Integer getEngagementScore() {
+<span class="fc" id="L122">        return engagementScore;</span>
+    }
+
+    public void setEngagementScore(Integer engagementScore) {
+<span class="fc" id="L126">        this.engagementScore = engagementScore;</span>
+<span class="fc" id="L127">    }</span>
+
+    public LocalDateTime getLastLogin() {
+<span class="fc" id="L130">        return lastLogin;</span>
+    }
+
+    public void setLastLogin(LocalDateTime lastLogin) {
+<span class="fc" id="L134">        this.lastLogin = lastLogin;</span>
+<span class="fc" id="L135">    }</span>
+
+    public String getAvatar() {
+<span class="fc" id="L138">        return avatar;</span>
+    }
+
+    public void setAvatar(String avatar) {
+<span class="fc" id="L142">        this.avatar = avatar;</span>
+<span class="fc" id="L143">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
